@@ -1,0 +1,21 @@
+apiVersion: oneweave/v1alpha
+kind: Workspace
+metadata:
+  namespace: examples
+  name: oneweave-example-monorepo
+  version: 1.0.0
+  description: Example OneWeave monorepo with Go, Node.js, and Python dummy services.
+  owner: oneweave-examples
+  documentation: https://docs.oneweave.io/examples/monorepo
+  annotations: {}
+spec:
+  services:
+    - name: go-example
+      path: services/go-example
+      manifestFilePath: weave.yaml
+    - name: node-example
+      path: services/node-example
+      manifestFilePath: weave.yaml
+    - name: python-example
+      path: services/python-example
+      manifestFilePath: weave.yaml

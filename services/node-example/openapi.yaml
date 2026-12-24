@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: Node.js Example Service
+  version: 1.0.0
+  description: Minimal OneWeave example service written in Node.js with dummy endpoints and health probes.
+paths:
+  /live:
+    get:
+      summary: Liveness and startup probe
+      operationId: getLiveness
+      responses:
+        "200":
+          description: Service process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+  /health:
+    get:
+      summary: Readiness probe
+      operationId: getReadiness
+      responses:
+        "200":
+          description: Service is ready to receive traffic.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+  /v1/hello:
+    get:
+      summary: Dummy greeting endpoint
+      operationId: getHello
+      responses:
+        "200":
+          description: Greeting payload.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HelloResponse"
+  /v1/echo:
+    post:
+      summary: Dummy JSON echo endpoint
+      operationId: postEcho
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Echoed payload.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EchoResponse"
+        "400":
+          description: Invalid JSON request body.
+components:
+  schemas:
+    ProbeResponse:
+      type: object
+      required:
+        - status
+        - service
+        - probe
+        - timestamp
+      properties:
+        status:
+          type: string
+          example: ok
+        service:
+          type: string
+          example: node-example
+        probe:
+          type: string
+          enum:
+            - liveness
+            - readiness
+        timestamp:
+          type: string
+          format: date-time
+    HelloResponse:
+      type: object
+      required:
+        - message
+        - runtime
+        - service
+        - version
+        - environment
+        - correlationId
+        - timestamp
+      properties:
+        message:
+          type: string
+        runtime:
+          type: string
+        service:
+          type: string
+        version:
+          type: string
+        environment:
+          type: string
+        correlationId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    EchoResponse:
+      type: object
+      required:
+        - service
+        - runtime
+        - correlationId
+        - payload
+        - timestamp
+      properties:
+        service:
+          type: string
+        runtime:
+          type: string
+        correlationId:
+          type: string
+        payload:
+          type: object
+          additionalProperties: true
+        timestamp:
+          type: string
+          format: date-time
