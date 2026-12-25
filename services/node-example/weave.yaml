@@ -3,7 +3,7 @@ kind: Manifest
 metadata:
   namespace: examples
   name: node-example
-  version: 1.0.0
+  version: 0.1.1
   description: Minimal OneWeave example service written in Node.js with dummy REST endpoints and health probes.
   owner: oneweave-examples
   documentation: https://docs.oneweave.io/examples/node-example
