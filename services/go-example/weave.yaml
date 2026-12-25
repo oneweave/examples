@@ -3,7 +3,7 @@ kind: Manifest
 metadata:
   namespace: examples
   name: go-example
-  version: 1.0.0
+  version: 0.1.0
   description: Minimal OneWeave example service written in Go with dummy REST endpoints and health probes.
   owner: oneweave-examples
   documentation: https://docs.oneweave.io/examples/go-example
