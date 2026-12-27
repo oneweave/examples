@@ -4,7 +4,7 @@ metadata:
   namespace: examples
   name: oneweave-example-monorepo
   version: 1.0.0
-  description: Example OneWeave monorepo with Go, Node.js, and Python dummy services.
+  description: Example OneWeave monorepo with Go, Node.js, and Python dummy services covering standard and edge-case layouts.
   owner: oneweave-examples
   documentation: https://docs.oneweave.io/examples/monorepo
   annotations: {}
@@ -18,4 +18,22 @@ spec:
       manifestFilePath: weave.yaml
     - name: python-example
       path: services/python-example
+      manifestFilePath: weave.yaml
+    - name: custom-manifest-example
+      path: services/custom-manifest-example
+      manifestFilePath: config/service-manifest.yaml
+    - name: custom-dockerfile-example
+      path: services/custom-dockerfile-example
+      manifestFilePath: weave.yaml
+    - name: dev-root-example
+      path: services/dev-root-example
+      manifestFilePath: weave.yaml
+    - name: dev-subfolder-example
+      path: services/dev-subfolder-example
+      manifestFilePath: weave.yaml
+    - name: buildpack-go-example
+      path: services/buildpack-go-example
+      manifestFilePath: weave.yaml
+    - name: buildpack-node-example
+      path: services/buildpack-node-example
       manifestFilePath: weave.yaml

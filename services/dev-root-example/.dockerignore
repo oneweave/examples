@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.git
+.gitignore
+weave.yaml
+weave.dev.yaml
+openapi.yaml
+README.md

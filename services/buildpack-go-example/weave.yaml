@@ -1,0 +1,59 @@
+apiVersion: oneweave/v1alpha
+kind: Manifest
+metadata:
+  namespace: examples
+  name: buildpack-go-example
+  version: 0.1.0
+  description: Minimal OneWeave example service written in Go without a Dockerfile for buildpack auto-detection.
+  owner: oneweave-examples
+  documentation: https://docs.oneweave.io/examples/buildpack-go-example
+  annotations: {}
+spec:
+  profile: domain-service
+  compatibility:
+    pluginApiVersion: oneweave/v1alpha
+  interfaces:
+    rest:
+      spec: ./openapi.yaml
+      endpoints:
+        public:
+          - path: /v1/hello
+            methods:
+              - GET
+            allowAnonymous: true
+          - path: /v1/echo
+            methods:
+              - POST
+            allowAnonymous: true
+        internal: []
+  dependencies:
+    services: []
+  permissions:
+    dataAccess:
+      owns: []
+      dependsOn: []
+    platformProfile: ow-tenant-unprivileged-service
+  configuration:
+    health:
+      liveness: /live
+      readiness: /health
+      startup: /live
+    replicas:
+      minReplicas: 0
+      maxReplicas: 5
+    resources:
+      cpu: "1"
+      memory: 512Mi
+    environmentVariables:
+      - key: SERVICE_NAME
+        value: buildpack-go-example
+        description: Canonical service name.
+      - key: SERVICE_VERSION
+        value: 1.0.0
+        description: Semantic service version.
+      - key: ENVIRONMENT
+        value: production
+        description: Execution environment name.
+    environmentVariablesFromSecrets: []
+  observability:
+    correlationIdHeader: X-Correlation-ID
