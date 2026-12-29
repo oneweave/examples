@@ -1,0 +1,62 @@
+apiVersion: oneweave/v1alpha
+kind: Manifest
+metadata:
+  namespace: examples
+  name: event-producer-example
+  version: 0.1.0
+  description: Simple OneWeave example service written in Go that produces events (requires a Pub/Sub topic).
+  owner: oneweave-examples
+  documentation: https://docs.oneweave.io/examples/event-producer-example
+  annotations: {}
+spec:
+  profile: domain-service
+  compatibility:
+    pluginApiVersion: oneweave/v1alpha
+  interfaces:
+    rest:
+      spec: ./openapi.yaml
+      endpoints:
+        public:
+          - path: /v1/events
+            methods:
+              - GET
+              - POST
+            allowAnonymous: true
+        internal: []
+    events:
+      spec: ./asyncapi.yaml
+      events:
+        publishes:
+          - name: examples.item.created.v1
+        consumes: []
+  dependencies:
+    services: []
+  permissions:
+    dataAccess:
+      owns: []
+      dependsOn: []
+    platformProfile: ow-tenant-unprivileged-service
+  configuration:
+    health:
+      liveness: /live
+      readiness: /health
+      startup: /live
+    replicas:
+      minReplicas: 0
+      maxReplicas: 5
+    resources:
+      cpu: "1"
+      memory: 512Mi
+    environmentVariables:
+      - key: SERVICE_NAME
+        value: event-producer-example
+        description: Canonical service name.
+      - key: SERVICE_VERSION
+        value: 0.1.0
+        description: Semantic service version.
+      - key: ENVIRONMENT
+        value: production
+        description: Execution environment name.
+    environmentVariablesFromSecrets: []
+  observability:
+    correlationIdHeader: X-Correlation-ID

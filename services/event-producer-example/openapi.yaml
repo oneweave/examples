@@ -1,0 +1,147 @@
+openapi: 3.1.0
+info:
+  title: Event Producer Example Service
+  version: 0.1.0
+  description: Simple OneWeave example service written in Go that produces events.
+paths:
+  /live:
+    get:
+      summary: Liveness and startup probe
+      operationId: getLiveness
+      responses:
+        "200":
+          description: Service process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+  /health:
+    get:
+      summary: Readiness probe
+      operationId: getReadiness
+      responses:
+        "200":
+          description: Service is ready to receive traffic.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+  /v1/events:
+    get:
+      summary: List recently produced events
+      operationId: listEvents
+      responses:
+        "200":
+          description: Recently produced CloudEvents.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventListResponse"
+    post:
+      summary: Produce an examples.item.created.v1 event
+      operationId: produceEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProduceEventRequest"
+      responses:
+        "202":
+          description: Event accepted and produced.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudEvent"
+        "400":
+          description: Invalid JSON request body.
+components:
+  schemas:
+    ProbeResponse:
+      type: object
+      required:
+        - status
+        - service
+        - probe
+        - timestamp
+      properties:
+        status:
+          type: string
+          example: ok
+        service:
+          type: string
+          example: event-producer-example
+        probe:
+          type: string
+          enum:
+            - liveness
+            - readiness
+        timestamp:
+          type: string
+          format: date-time
+    ProduceEventRequest:
+      type: object
+      required:
+        - name
+      properties:
+        itemId:
+          type: string
+        name:
+          type: string
+    ItemCreatedPayload:
+      type: object
+      required:
+        - itemId
+        - name
+        - createdAt
+      properties:
+        itemId:
+          type: string
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    CloudEvent:
+      type: object
+      required:
+        - specversion
+        - id
+        - source
+        - type
+        - time
+        - datacontenttype
+        - data
+      properties:
+        specversion:
+          type: string
+          example: "1.0"
+        id:
+          type: string
+        source:
+          type: string
+        type:
+          type: string
+          example: examples.item.created.v1
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          type: string
+          example: application/json
+        correlationid:
+          type: string
+        data:
+          $ref: "#/components/schemas/ItemCreatedPayload"
+    EventListResponse:
+      type: object
+      required:
+        - service
+        - events
+      properties:
+        service:
+          type: string
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/CloudEvent"

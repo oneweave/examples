@@ -37,3 +37,9 @@ spec:
     - name: buildpack-node-example
       path: services/buildpack-node-example
       manifestFilePath: weave.yaml
+    - name: event-producer-example
+      path: services/event-producer-example
+      manifestFilePath: weave.yaml
+    - name: event-consumer-producer-example
+      path: services/event-consumer-producer-example
+      manifestFilePath: weave.yaml

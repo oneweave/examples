@@ -11,6 +11,8 @@ Temporary reference monorepo demonstrating valid OneWeave `oneweave/v1alpha` wor
 - **Dev manifest in subfolder** (`services/dev-subfolder-example`, Go) — `weave.dev.yaml` in a subfolder (`config/weave.dev.yaml`)
 - **Buildpack auto-detection (Go)** (`services/buildpack-go-example`, Go) — no `Dockerfile`, detected via `go.mod`
 - **Buildpack auto-detection (Node.js)** (`services/buildpack-node-example`, Node.js) — no `Dockerfile`, detected via `package.json`
+- **Event producer** (`services/event-producer-example`, Go) — declares `spec.interfaces.events.events.publishes` (`examples.item.created.v1`) so a Pub/Sub topic is created
+- **Event consumer + producer** (`services/event-consumer-producer-example`, Go) — consumes `examples.item.created.v1` from `event-producer-example` and publishes `examples.item.processed.v1`
 
 ## Layout
 
@@ -78,14 +80,30 @@ oneweave-example-monorepo/
     │   ├── openapi.yaml
     │   ├── go.mod
     │   └── main.go
-    └── buildpack-node-example/
+    ├── buildpack-node-example/
+    │   ├── weave.yaml
+    │   ├── openapi.yaml
+    │   ├── package.json
+    │   └── server.js
+    ├── event-producer-example/
+    │   ├── weave.yaml
+    │   ├── openapi.yaml
+    │   ├── asyncapi.yaml
+    │   ├── Dockerfile
+    │   ├── .dockerignore
+    │   ├── go.mod
+    │   └── main.go
+    └── event-consumer-producer-example/
         ├── weave.yaml
         ├── openapi.yaml
-        ├── package.json
-        └── server.js
+        ├── asyncapi.yaml
+        ├── Dockerfile
+        ├── .dockerignore
+        ├── go.mod
+        └── main.go
 ```
 
-## Endpoints (all services)
+## Endpoints (standard services)
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -93,6 +111,11 @@ oneweave-example-monorepo/
 | `GET` | `/health` | Readiness probe |
 | `GET` | `/v1/hello` | Dummy public endpoint (returns service info & correlation ID) |
 | `POST` | `/v1/echo` | Dummy public endpoint (echoes JSON payload) |
+
+### Event services
+
+- **`event-producer-example`** — publishes `examples.item.created.v1` (`POST /v1/events`, `GET /v1/events`)
+- **`event-consumer-producer-example`** — consumes `examples.item.created.v1` (`POST /events/item-created`, internal) and publishes `examples.item.processed.v1` (`GET /v1/events` shows history)
 
 All services listen on `PORT` (default `8080`) and propagate `X-Correlation-ID`.
 
@@ -104,6 +127,8 @@ cd services/go-example && go run .
 cd services/custom-manifest-example && go run .
 cd services/dev-subfolder-example && go run .
 cd services/buildpack-go-example && go run .
+cd services/event-producer-example && go run .
+cd services/event-consumer-producer-example && go run .
 
 # Node.js
 cd services/node-example && node server.js
@@ -127,4 +152,6 @@ docker build -t custom-manifest-example:1.0.0 -f services/custom-manifest-exampl
 docker build -t custom-dockerfile-example:1.0.0 -f services/custom-dockerfile-example/docker/Containerfile.prod services/custom-dockerfile-example
 docker build -t dev-root-example:1.0.0 -f services/dev-root-example/Dockerfile services/dev-root-example
 docker build -t dev-subfolder-example:1.0.0 -f services/dev-subfolder-example/Dockerfile services/dev-subfolder-example
+docker build -t event-producer-example:0.1.0 -f services/event-producer-example/Dockerfile services/event-producer-example
+docker build -t event-consumer-producer-example:0.1.0 -f services/event-consumer-producer-example/Dockerfile services/event-consumer-producer-example
 ```

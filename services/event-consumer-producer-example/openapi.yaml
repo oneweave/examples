@@ -1,0 +1,191 @@
+openapi: 3.1.0
+info:
+  title: Event Consumer Producer Example Service
+  version: 0.1.0
+  description: OneWeave example service written in Go that consumes examples.item.created.v1 and produces examples.item.processed.v1.
+paths:
+  /live:
+    get:
+      summary: Liveness and startup probe
+      operationId: getLiveness
+      responses:
+        "200":
+          description: Service process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+  /health:
+    get:
+      summary: Readiness probe
+      operationId: getReadiness
+      responses:
+        "200":
+          description: Service is ready to receive traffic.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+  /v1/events:
+    get:
+      summary: List recently consumed and produced events
+      operationId: listEvents
+      responses:
+        "200":
+          description: Consumed and produced events.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EventHistoryResponse"
+  /events/item-created:
+    post:
+      summary: Consume an examples.item.created.v1 CloudEvent and produce examples.item.processed.v1
+      operationId: handleItemCreated
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ItemCreatedCloudEvent"
+      responses:
+        "202":
+          description: Event consumed and downstream examples.item.processed.v1 event produced.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItemProcessedCloudEvent"
+        "400":
+          description: Invalid CloudEvent payload or unexpected event type.
+components:
+  schemas:
+    ProbeResponse:
+      type: object
+      required:
+        - status
+        - service
+        - probe
+        - timestamp
+      properties:
+        status:
+          type: string
+          example: ok
+        service:
+          type: string
+          example: event-consumer-producer-example
+        probe:
+          type: string
+          enum:
+            - liveness
+            - readiness
+        timestamp:
+          type: string
+          format: date-time
+    ItemCreatedPayload:
+      type: object
+      required:
+        - itemId
+        - name
+        - createdAt
+      properties:
+        itemId:
+          type: string
+        name:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ItemProcessedPayload:
+      type: object
+      required:
+        - itemId
+        - name
+        - sourceEventId
+        - processedBy
+        - processedAt
+      properties:
+        itemId:
+          type: string
+        name:
+          type: string
+        sourceEventId:
+          type: string
+        processedBy:
+          type: string
+        processedAt:
+          type: string
+          format: date-time
+    ItemCreatedCloudEvent:
+      type: object
+      required:
+        - id
+        - type
+        - data
+      properties:
+        specversion:
+          type: string
+          example: "1.0"
+        id:
+          type: string
+        source:
+          type: string
+        type:
+          type: string
+          example: examples.item.created.v1
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          type: string
+          example: application/json
+        correlationid:
+          type: string
+        data:
+          $ref: "#/components/schemas/ItemCreatedPayload"
+    ItemProcessedCloudEvent:
+      type: object
+      required:
+        - specversion
+        - id
+        - source
+        - type
+        - time
+        - datacontenttype
+        - data
+      properties:
+        specversion:
+          type: string
+          example: "1.0"
+        id:
+          type: string
+        source:
+          type: string
+        type:
+          type: string
+          example: examples.item.processed.v1
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          type: string
+          example: application/json
+        correlationid:
+          type: string
+        data:
+          $ref: "#/components/schemas/ItemProcessedPayload"
+    EventHistoryResponse:
+      type: object
+      required:
+        - service
+        - consumed
+        - produced
+      properties:
+        service:
+          type: string
+        consumed:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemCreatedCloudEvent"
+        produced:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemProcessedCloudEvent"

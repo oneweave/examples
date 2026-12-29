@@ -1,0 +1,9 @@
+bin/
+*.exe
+*.out
+.git
+.gitignore
+weave.yaml
+openapi.yaml
+asyncapi.yaml
+README.md

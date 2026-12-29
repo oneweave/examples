@@ -1,0 +1,44 @@
+asyncapi: 3.1.0
+info:
+  title: Event Producer Example Service
+  version: 0.1.0
+  description: Simple OneWeave example service that produces the examples.item.created.v1 event.
+channels:
+  itemCreated:
+    address: examples.item.created.v1
+    messages:
+      itemCreatedEvent:
+        $ref: "#/components/messages/ItemCreatedEvent"
+operations:
+  publishItemCreated:
+    action: send
+    channel:
+      $ref: "#/channels/itemCreated"
+    messages:
+      - $ref: "#/channels/itemCreated/messages/itemCreatedEvent"
+components:
+  messages:
+    ItemCreatedEvent:
+      name: examples.item.created.v1
+      title: Item Created Event
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/ItemCreatedPayload"
+  schemas:
+    ItemCreatedPayload:
+      type: object
+      required:
+        - itemId
+        - name
+        - createdAt
+      properties:
+        itemId:
+          type: string
+          description: Unique identifier for the created item.
+        name:
+          type: string
+          description: Human-readable name of the item.
+        createdAt:
+          type: string
+          format: date-time
+          description: RFC3339 timestamp when the item was created.

@@ -1,0 +1,86 @@
+asyncapi: 3.1.0
+info:
+  title: Event Consumer Producer Example Service
+  version: 0.1.0
+  description: Consumes examples.item.created.v1 from event-producer-example and produces examples.item.processed.v1.
+channels:
+  itemCreated:
+    address: examples.item.created.v1
+    messages:
+      itemCreatedEvent:
+        $ref: "#/components/messages/ItemCreatedEvent"
+  itemProcessed:
+    address: examples.item.processed.v1
+    messages:
+      itemProcessedEvent:
+        $ref: "#/components/messages/ItemProcessedEvent"
+operations:
+  consumeItemCreated:
+    action: receive
+    channel:
+      $ref: "#/channels/itemCreated"
+    messages:
+      - $ref: "#/channels/itemCreated/messages/itemCreatedEvent"
+  publishItemProcessed:
+    action: send
+    channel:
+      $ref: "#/channels/itemProcessed"
+    messages:
+      - $ref: "#/channels/itemProcessed/messages/itemProcessedEvent"
+components:
+  messages:
+    ItemCreatedEvent:
+      name: examples.item.created.v1
+      title: Item Created Event
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/ItemCreatedPayload"
+    ItemProcessedEvent:
+      name: examples.item.processed.v1
+      title: Item Processed Event
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/ItemProcessedPayload"
+  schemas:
+    ItemCreatedPayload:
+      type: object
+      required:
+        - itemId
+        - name
+        - createdAt
+      properties:
+        itemId:
+          type: string
+          description: Unique identifier for the created item.
+        name:
+          type: string
+          description: Human-readable name of the item.
+        createdAt:
+          type: string
+          format: date-time
+          description: RFC3339 timestamp when the item was created.
+    ItemProcessedPayload:
+      type: object
+      required:
+        - itemId
+        - name
+        - sourceEventId
+        - processedBy
+        - processedAt
+      properties:
+        itemId:
+          type: string
+          description: Identifier of the processed item.
+        name:
+          type: string
+          description: Human-readable name of the item.
+        sourceEventId:
+          type: string
+          description: ID of the upstream examples.item.created.v1 event.
+        processedBy:
+          type: string
+          description: Service that processed the item.
+        processedAt:
+          type: string
+          format: date-time
+          description: RFC3339 timestamp when the item was processed.
