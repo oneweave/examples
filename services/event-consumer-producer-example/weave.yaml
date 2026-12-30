@@ -3,7 +3,7 @@ kind: Manifest
 metadata:
   namespace: examples
   name: event-consumer-producer-example
-  version: 0.1.3
+  version: 0.1.4
   description: OneWeave example service written in Go that consumes events from event-producer-example and produces its own event.
   owner: oneweave-examples
   documentation: https://docs.oneweave.io/examples/event-consumer-producer-example
