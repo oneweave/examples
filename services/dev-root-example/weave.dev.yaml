@@ -3,7 +3,7 @@ kind: Manifest
 metadata:
   namespace: examples
   name: dev-root-example
-  version: 0.1.0
+  version: 0.1.3
   description: Development manifest for dev-root-example located in the project root folder.
   owner: oneweave-examples
   documentation: https://docs.oneweave.io/examples/dev-root-example

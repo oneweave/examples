@@ -3,7 +3,7 @@ kind: Manifest
 metadata:
   namespace: examples
   name: buildpack-node-example
-  version: 0.1.0
+  version: 0.1.3
   description: Minimal OneWeave example service written in Node.js without a Dockerfile for buildpack auto-detection.
   owner: oneweave-examples
   documentation: https://docs.oneweave.io/examples/buildpack-node-example
